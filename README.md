@@ -1,61 +1,61 @@
 # BitNeting 🚀
 
-**Windows-оптимизированный форк [Microsoft BitNet](https://github.com/microsoft/BitNet) с Docker API сервером**
+**Windows-optimized fork of [Microsoft BitNet](https://github.com/microsoft/BitNet) with a Docker API server**
 
-Запуск 10B+ моделей на обычном CPU со скоростью ~5 токенов/сек благодаря 1.58-битному квантованию. Полностью OpenAI-совместимый API из коробки.
-
----
-
-## Что умеет
-
-- **Локальный LLM на CPU** — никаких GPU, облаков и API-ключей
-- **OpenAI-совместимый API** — `http://localhost:8080/v1/chat/completions`
-- **Docker за 1 команду** — `docker compose up --build`
-- **Tool Calling через промпт** — модель корректно возвращает JSON для вызова функций
-- **Windows-фиксы из коробки** — исправлены ошибки clang-cl, chrono, SWA assert
+Run 10B+ models on a regular CPU at ~5 tokens/sec thanks to 1.58-bit quantization. Fully OpenAI-compatible API out of the box.
 
 ---
 
-## Системные требования
+## Features
 
-### Нативная сборка (Windows)
-- **ОС:** Windows 10/11 (x64)
-- **Компилятор:** [Visual Studio 2022](https://visualstudio.microsoft.com/ru/downloads/) с компонентом "Разработка классических приложений на C++"
-- **Инструменты:** CMake 3.20+, Git, Python 3.10+
-- **Терминал:** **x64 Native Tools Command Prompt для VS 2022** (критично!)
+- **Local LLM on CPU** — no GPU, no cloud, no API keys
+- **OpenAI-compatible API** — `http://localhost:8080/v1/chat/completions`
+- **Docker in 1 command** — `docker compose up --build`
+- **Tool Calling via prompt** — model correctly returns JSON for function calls
+- **Windows fixes included** — resolved clang-cl, chrono, and SWA assert errors
+
+---
+
+## System Requirements
+
+### Native Build (Windows)
+- **OS:** Windows 10/11 (x64)
+- **Compiler:** [Visual Studio 2022](https://visualstudio.microsoft.com/downloads/) with "Desktop development with C++" workload
+- **Tools:** CMake 3.20+, Git, Python 3.10+
+- **Terminal:** **x64 Native Tools Command Prompt for VS 2022** (critical!)
 
 ### Docker
 - Docker Desktop
-- ~2 GB свободного места (образ + модель)
+- ~2 GB free disk space (image + model)
 
 ---
 
-## Быстрый старт
+## Quick Start
 
-### Вариант 1: Docker (рекомендуется)
+### Option 1: Docker (recommended)
 
 ```bash
 git clone --recursive https://github.com/BektenKozhonov/bitneting.git
 cd bitneting
 ```
 
-Скачайте модель в папку `models/`:
-- [Falcon 3 10B Instruct 1.58bit GGUF](https://huggingface.co/tiiuae/Falcon3-10B-Instruct-1.58bit-GGUF) — рекомендуется
-- [Microsoft BitNet 3B](https://huggingface.co/microsoft/BitNet-b1.58-3B) — легче, быстрее
+Download a model into the `models/` folder:
+- [Falcon 3 10B Instruct 1.58bit GGUF](https://huggingface.co/tiiuae/Falcon3-10B-Instruct-1.58bit-GGUF) — recommended
+- [Microsoft BitNet 3B](https://huggingface.co/microsoft/BitNet-b1.58-3B) — lighter, faster
 
-Запуск:
+Run:
 
 ```bash
 docker compose up --build -d
 ```
 
-Проверка:
+Verify:
 
 ```bash
 curl http://localhost:8080/health
 ```
 
-### Вариант 2: Нативная сборка (Windows)
+### Option 2: Native Build (Windows)
 
 ```powershell
 git clone --recursive https://github.com/BektenKozhonov/bitneting.git
@@ -65,13 +65,13 @@ python -m venv venv
 pip install -r requirements.txt
 ```
 
-Откройте **x64 Native Tools Command Prompt** и выполните:
+Open **x64 Native Tools Command Prompt** and run:
 
 ```powershell
 python setup_env.py
 ```
 
-Запуск инференса:
+Run inference:
 
 ```powershell
 python run_inference.py -m models/your_model.gguf -p "<|user|>\nYour question here\n<|assistant|>\n" -n 512 -t 8
@@ -79,7 +79,7 @@ python run_inference.py -m models/your_model.gguf -p "<|user|>\nYour question he
 
 ---
 
-## Использование API
+## API Usage
 
 ### Chat Completions
 
@@ -104,14 +104,14 @@ client = OpenAI(
 
 response = client.chat.completions.create(
     model="bitnet",
-    messages=[{"role": "user", "content": "Привет!"}]
+    messages=[{"role": "user", "content": "Hello!"}]
 )
 print(response.choices[0].message.content)
 ```
 
-### Tool Calling (через System Prompt)
+### Tool Calling (via System Prompt)
 
-Нативный `tools` параметр не поддерживается сервером, но модель отлично следует инструкциям через system prompt:
+The native `tools` parameter is not supported by the server, but the model follows instructions well through the system prompt:
 
 ```bash
 curl http://localhost:8080/v1/chat/completions \
@@ -125,12 +125,12 @@ curl http://localhost:8080/v1/chat/completions \
   }'
 ```
 
-Ответ модели:
+Model response:
 ```json
 {"function": "get_weather", "arguments": {"city": "Bishkek"}}
 ```
 
-Это позволяет строить полноценные агентные пайплайны: получить JSON → вызвать функцию → результат обратно → финальный ответ.
+This enables building full agent pipelines: get JSON → call function → feed result back → get final response.
 
 ---
 
@@ -153,40 +153,40 @@ services:
 
 ---
 
-## Исправленные баги (Windows)
+## Bug Fixes (Windows)
 
-Этот форк содержит фиксы, без которых сборка на Windows падает:
+This fork includes fixes without which the build fails on Windows:
 
-| Проблема | Файл | Решение |
-|----------|------|---------|
-| Строгая типизация clang-cl | `ggml-bitnet-mad.cpp:811` | Явное приведение `(int8_t *)` |
-| `no type named 'system_clock'` | `3rdparty/llama.cpp/common.cpp:445` | Добавлен `#include <chrono>`, полные имена `std::chrono::system_clock` |
-| SWA Assert crash (Falcon/Phi-4) | `llama.cpp:10539` | Закомментирован `GGML_ASSERT(hparams.n_swa > 0)` |
-
----
-
-## Заметки
-
-- **Скорость:** ~3–6 токенов/сек на 10B моделях, 8 потоков CPU
-- **Математика:** 1.58-бит модели слабы в точных вычислениях — лучше для чата, логики, классификации
-- **Мультимодальность:** только текст, картинки не поддерживаются
-- **Совместимость:** работает с любым инструментом, который поддерживает OpenAI API — Open WebUI, LangChain, собственные агенты
+| Issue | File | Fix |
+|-------|------|-----|
+| Strict clang-cl type casting | `ggml-bitnet-mad.cpp:811` | Explicit `(int8_t *)` cast |
+| `no type named 'system_clock'` | `3rdparty/llama.cpp/common.cpp:445` | Added `#include <chrono>`, fully qualified `std::chrono::system_clock` |
+| SWA Assert crash (Falcon/Phi-4) | `llama.cpp:10539` | Commented out `GGML_ASSERT(hparams.n_swa > 0)` |
 
 ---
 
-## Рекомендуемые модели
+## Notes
 
-| Модель | Размер | Скорость | Качество |
-|--------|--------|----------|----------|
-| [Falcon 3 10B Instruct 1.58bit](https://huggingface.co/tiiuae/Falcon3-10B-Instruct-1.58bit-GGUF) | ~2 GB | ~5 tok/s | Хорошее |
-| [Microsoft BitNet 3B](https://huggingface.co/microsoft/BitNet-b1.58-3B) | ~0.4 GB | ~15 tok/s | Базовое |
+- **Speed:** ~3–6 tokens/sec on 10B models with 8 CPU threads
+- **Math:** 1.58-bit models are weak at precise calculations — best for chat, reasoning, and classification
+- **Multimodal:** text only, no image support
+- **Compatibility:** works with any tool that supports the OpenAI API — Open WebUI, LangChain, custom agents
 
 ---
 
-## Автор
+## Recommended Models
+
+| Model | Size | Speed | Quality |
+|-------|------|-------|---------|
+| [Falcon 3 10B Instruct 1.58bit](https://huggingface.co/tiiuae/Falcon3-10B-Instruct-1.58bit-GGUF) | ~2 GB | ~5 tok/s | Good |
+| [Microsoft BitNet 3B](https://huggingface.co/microsoft/BitNet-b1.58-3B) | ~0.4 GB | ~15 tok/s | Basic |
+
+---
+
+## Author
 
 [Bekten Kozhonov](https://github.com/BektenKozhonov)
 
-Форк [Microsoft BitNet](https://github.com/microsoft/BitNet) с исправлениями для Windows и Docker-деплоем.
+Fork of [Microsoft BitNet](https://github.com/microsoft/BitNet) with Windows fixes and Docker deployment.
 
 > AI tools were used during development and documentation.
