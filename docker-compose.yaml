@@ -1,0 +1,12 @@
+services:
+  bitnet-api:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./models:/app/models
+    restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: '8' # Ограничим, чтобы не вешать всю систему

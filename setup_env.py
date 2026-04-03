@@ -195,9 +195,14 @@ def gen_code():
         elif get_model_name() == "bitnet_b1_58-3B":
             run_command([sys.executable, "utils/codegen_tl2.py", "--model", "bitnet_b1_58-3B", "--BM", "160,320,320", "--BK", "96,96,96", "--bm", "32,32,32"], log_step="codegen")
         elif get_model_name() == "BitNet-b1.58-2B-4T":
-            run_command([sys.executable, "utils/codegen_tl2.py", "--model", "bitnet_b1_58-3B", "--BM", "160,320,320", "--BK", "96,96,96", "--bm", "32,32,32"], log_step="codegen")    
+            run_command([sys.executable, "utils/codegen_tl2.py", "--model", "bitnet_b1_58-3B", "--BM", "160,320,320", "--BK", "96,96,96", "--bm", "32,32,32"], log_step="codegen")
+        elif get_model_name() == "Falcon3-10B":
+            # Оптимизированные параметры для размерности 3072
+            run_command([sys.executable, "utils/codegen_tl2.py", "--model", "Falcon3-10B", "--BM", "192,192,192", "--BK", "96,96,96", "--bm", "32,32,32"], log_step="codegen")   
         else:
-            raise NotImplementedError()
+            # Убираем raise NotImplementedError() и ставим фолбэк:
+            print(f"Warning: Model '{get_model_name()}' not in hardcoded list. Falling back to default Llama3 kernels.")
+            run_command([sys.executable, "utils/codegen_tl2.py", "--model", "Llama3-8B-1.58-100B-tokens", "--BM", "256,128,256,128", "--BK", "96,96,96,96", "--bm", "32,32,32,32"], log_step="codegen")
 
 
 def compile():
